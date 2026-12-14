@@ -12,7 +12,7 @@ Cloudflare Worker that reads Elyse's Substack.
 index.html             Home
 about.html             About Elyse
 consultations.html     Consultations & pricing (was services.html)
-workshops.html         Workshops & Education: dates, topics, handouts, speaking, inquiry form
+workshops.html         Workshops & Education: featured series, focus areas, handouts, speaking, inquiry form
 journal.html           Journal (was blog.html): Substack essays + guides on this site
 contact.html           General inquiries, collaborations, partnerships
 booking.html           Book a free call (SimplePractice + email)
@@ -24,9 +24,11 @@ src/*.html             Print sources for the handouts (not published)
 
 ## Common changes
 
-- **Add a workshop:** workshops.html has a commented block under
-  "Upcoming workshops". Copy it, fill it in, and remove the "first dates are
-  being set" box.
+- **Set the date for Part I:** in workshops.html, replace "Date and place to be
+  announced" and point that panel's button at the sign-up link. For Part II,
+  copy the Part I row.
+- **Add a stand-alone workshop:** copy the commented `event` block right under
+  the featured panel and fill it in.
 - **New Substack essay:** nothing to do. Home shows the latest two and Journal
   the latest six, within about half an hour.
 - **Send the inquiry forms straight to the inbox:** add

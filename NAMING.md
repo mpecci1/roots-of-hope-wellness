@@ -33,8 +33,17 @@ Elyse's own email wording on the same day.
 
 Home, About, Consultations, Workshops & Education, Journal, Contact. The
 whole-person phrase is "mind, body and soul", in that order, with no comma
-before "and". Focus areas are "women's wellness" and "functional and metabolic
-health".
+before "and".
+
+The practice is a platform for health education, individualized care, speaking,
+writing and community. It is not only for women and not only consultations.
+Women's wellness is one specialty and the first workshop series. Educational
+focus areas, in Elyse's order: women's wellness, metabolic and cellular health,
+nutrition, nervous system health, preventive medicine, longevity, whole-person
+wellness.
+
+First signature series: **From the Inside Out: A Women's Wellness Series**.
+Part I: **Understanding the Female Body**.
 
 ## Kill test, 90 days
 
