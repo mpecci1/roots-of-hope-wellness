@@ -1,6 +1,11 @@
 wrangler.jsonc
 .assetsignore
 README.md
+NAMING.md
+docs
+tools
+src
+.wrangler
 .gitignore
 .git
 .git/**

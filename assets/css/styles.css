@@ -359,7 +359,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
 .article-head { max-width: 780px; margin-inline: auto; }
 .article-body { max-width: 720px; margin-inline: auto; }
 .article-body > * + * { margin-top: 1.4rem; }
-.article-body h2 { font-size: clamp(1.7rem,1.4rem+1.4vw,2.2rem); margin-top: 2.6rem; }
+.article-body h2 { font-size: clamp(1.7rem,1.4rem + 1.4vw,2.2rem); margin-top: 2.6rem; }
 .article-body h3 { margin-top: 1.8rem; }
 .article-body p, .article-body li { font-size: 1.12rem; line-height: 1.75; color: #3D362D; }
 .article-body ul { display: grid; gap: .7rem; padding-left: 1.3rem; list-style: disc; }
@@ -521,6 +521,8 @@ h2 { font-size: clamp(2.05rem, 1.4rem + 2.9vw, 3.55rem); letter-spacing: -.022em
   pointer-events: none;
 }
 .aura > * { position: relative; z-index: 1; }
+/* without this the ghost word takes up space and pushes the eyebrow off center */
+.aura > .ghost-word { position: absolute; z-index: 0; }
 
 /* --- botanical ornament divider --- */
 .ornament { display: grid; place-items: center; padding-block: clamp(.5rem, 2vw, 1.6rem); }
@@ -528,7 +530,8 @@ h2 { font-size: clamp(2.05rem, 1.4rem + 2.9vw, 3.55rem); letter-spacing: -.022em
 .bg-sage .ornament svg, .bg-photo .ornament svg { color: var(--c-gold-soft); }
 
 /* --- real photos in blog thumbnails --- */
-.post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* absolute, so a portrait photo cannot stretch the 16:10 frame */
+.post-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* --- ongoing membership band (recurring subscription) --- */
 .membership-band {
@@ -564,6 +567,101 @@ h2 { font-size: clamp(2.05rem, 1.4rem + 2.9vw, 3.55rem); letter-spacing: -.022em
 
 @media (prefers-reduced-motion: reduce) {
   .pillar, .pillar .ic, .card .ic, .concern svg { transition: none !important; transform: none !important; }
+}
+
+/* =================================================================
+   EXPANSION LAYER: six-item nav, workshops, journal, contact, forms
+   ================================================================= */
+
+/* six links need more room than the page column; below that, the menu button */
+.site-header .wrap { max-width: 1340px; padding-inline: clamp(1.25rem, 2.6vw, 4rem); }
+.nav-links { gap: clamp(1.1rem, 1.9vw, 2rem); }
+.nav-links a { white-space: nowrap; }
+.nav-cta { gap: 1rem; }
+.nav-cta .btn { white-space: nowrap; }
+@media (max-width: 1180px) {
+  .nav-links { display: none; }
+  .nav-toggle { display: inline-flex; }
+}
+/* both hero buttons on one line, like the credential pills below them */
+@media (min-width: 1080px) { .hero-cta { width: max-content; flex-wrap: nowrap; } }
+.mobile-panel { overflow-y: auto; }
+.mobile-panel nav a { font-size: clamp(1.5rem, 1.1rem + 2vw, 2rem); }
+.mobile-panel nav a[aria-current="page"] { color: var(--c-sage); font-style: italic; }
+
+/* anchors land below the sticky header */
+[id] { scroll-margin-top: 92px; }
+
+.pillars-after { margin-top: clamp(3rem, 6vw, 5rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--c-line-2); }
+.card .link-arrow { font-size: .95rem; align-self: flex-start; }
+a.card { color: inherit; }
+.grid-4 .card { padding: 1.7rem 1.5rem; }
+
+/* dark sections: checkmarks need the gold; ghost words sit behind the heading, not the list */
+.bg-sage .checklist svg { color: var(--c-gold-soft); }
+.split .section-head.left .ghost-word { top: clamp(4.5rem, 9vw, 7.5rem); }
+
+/* long content (the email address) must not widen the column on a phone */
+.booking-grid > * { min-width: 0; }
+.contact-list .v { overflow-wrap: anywhere; }
+.page-hero .h-display { text-wrap: balance; }
+
+/* on-this-page links */
+.page-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.page-nav a { font-weight: 700; font-size: .88rem; padding: .6em 1.15em; border-radius: 100px; color: var(--c-sage-deep); background: var(--c-sage-tint); transition: background-color .25s, color .25s; }
+.page-nav a:hover { background: var(--c-sage-deep); color: #FBF8F1; }
+
+/* workshop calendar */
+.event, .event-empty { display: grid; gap: 1.2rem clamp(1.2rem, 3vw, 2.2rem); align-items: center; background: var(--c-bone-2); border: 1px solid var(--c-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2.2rem); }
+.event { grid-template-columns: auto 1fr auto; }
+.event + .event, .event + .event-empty { margin-top: 1rem; }
+.event-empty { grid-template-columns: 1fr auto; border-style: dashed; border-color: var(--c-line-2); }
+.event p, .event-empty p { color: var(--c-soil-soft); margin-top: .4rem; max-width: 60ch; }
+.event .event-meta { font-weight: 700; font-size: .88rem; color: var(--c-sage-deep); }
+.event-date { display: grid; place-items: center; width: 5rem; padding: .8rem 0; border-radius: var(--radius); background: var(--c-sage-tint); color: var(--c-sage-deep); }
+.event-date .m { font-weight: 700; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; }
+.event-date .d { font-family: var(--font-display); font-size: 2.1rem; line-height: 1.1; }
+
+/* downloadable handout */
+.resource { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: clamp(1.5rem, 4vw, 3.2rem); align-items: center; background: var(--c-sage-tint); border: 1px solid var(--c-line-2); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 2.8rem); }
+.resource-cover img { width: 100%; height: auto; border-radius: 8px; box-shadow: var(--shadow-soft); background: #fff; }
+.resource h3 { margin: .5rem 0 .6rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+.resource .muted { max-width: 52ch; }
+.resource-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.5rem; }
+
+/* journal cards without a cover image */
+.post-thumb-plain { display: grid; align-content: center; place-items: center; background: var(--c-sage-deep) var(--grain); color: var(--c-gold-soft); }
+.post-thumb-plain svg { width: min(62%, 220px); height: auto; opacity: .9; }
+/* the back link gets its own line above the category */
+.article-head > .link-arrow { display: flex; width: max-content; margin-inline: auto; }
+.post-card .link-arrow { margin-top: .4rem; font-size: .92rem; align-self: flex-start; }
+
+/* inquiry forms */
+.inquiry { display: grid; gap: 1.1rem; }
+.inquiry .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.inquiry label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: .4rem; }
+.inquiry .opt { font-weight: 400; color: var(--c-soil-soft); font-size: .84rem; margin-left: .25rem; }
+.inquiry textarea { resize: vertical; min-height: 7rem; }
+.bg-bone2 .inquiry input, .bg-bone2 .inquiry select, .bg-bone2 .inquiry textarea { background: #fff; }
+.inquiry select { appearance: none; padding-right: 2.6em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3F5B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right .9em center !important; background-size: 1.15em !important; }
+.inquiry .btn { justify-self: start; }
+.form-note { color: var(--c-soil-soft); font-size: .9rem; }
+.form-after { display: grid; gap: .7rem; padding: 1.3rem; border-radius: var(--radius); background: var(--c-sage-tint); }
+.form-after[hidden] { display: none; }
+.form-after .form-msg { color: var(--c-sage-deep); margin: 0; min-height: 0; }
+
+.next-steps { margin: 1.2rem 0 0; padding-left: 1.2rem; display: grid; gap: .7rem; color: #E4E2D4; font-size: .98rem; }
+.next-steps li::marker { color: var(--c-gold-soft); font-weight: 700; }
+
+/* newsletter messages sit on dark bands */
+.bg-sage .form-msg.ok, .bg-photo .form-msg.ok { color: var(--c-gold-soft); }
+.bg-sage .form-msg.err, .bg-photo .form-msg.err { color: #F3C9BD; }
+
+@media (max-width: 920px) { .inquiry .two { gap: 1.1rem; } }
+@media (max-width: 720px) {
+  .event, .event-empty, .resource, .inquiry .two { grid-template-columns: 1fr; }
+  .event-empty .btn, .event .btn { justify-self: start; }
+  .resource-cover { max-width: 190px; }
 }
 
 /* =================================================================

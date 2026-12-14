@@ -5,3 +5,9 @@
 /blog/your-body-is-not-the-enemy         /blog-post          301
 /blog/y7vmyfnjn1egvr84trpeksysnvztsg     /blog-pcos          301
 /blog/0nt08s0z1l5crockxa8qrzmo0dydy3     /blog-disconnected  301
+
+# Pages renamed in the December 2026 expansion.
+/services                                /consultations      301
+/services.html                           /consultations      301
+/blog                                    /journal            301
+/blog.html                               /journal            301

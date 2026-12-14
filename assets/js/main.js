@@ -65,61 +65,136 @@
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
 
-  /* --- Formspree-style async forms ---
-     Set data-endpoint to your real Formspree URL (https://formspree.io/f/XXXX).
-     Until then, submits are intercepted and a friendly placeholder confirmation
-     is shown so the flow is demonstrable without leaking anywhere. */
-  document.querySelectorAll('form[data-form]').forEach(function (form) {
-    var msg = form.querySelector('.form-msg');
+  /* --- inquiry forms (Workshops, Contact) ---
+     The site has no mail server, so by default the form writes an email in the
+     visitor's own mail app and says so. Nothing claims to be sent until it is.
+     To deliver straight to the inbox instead, add
+     data-endpoint="https://formspree.io/f/XXXX" to the <form>. */
+  document.querySelectorAll('form.inquiry').forEach(function (form) {
+    var btn = form.querySelector('button[type="submit"]');
+    var after = form.querySelector('.form-after');
+    var msg = after.querySelector('.form-msg');
+    var copyBox = after.querySelector('textarea');
+    var copyBtn = after.querySelector('[data-copy]');
     var endpoint = form.getAttribute('data-endpoint');
+    var to = form.getAttribute('data-mailto');
+    var subject = form.getAttribute('data-subject');
+
+    if (endpoint) {
+      btn.firstChild.textContent = 'Send to Elyse';
+      form.querySelector('.form-how').hidden = true;
+    }
+
+    var compose = function () {
+      var lines = [];
+      new FormData(form).forEach(function (value, name) {
+        if (String(value).trim()) lines.push(name + ': ' + String(value).trim());
+      });
+      return lines.join('\n');
+    };
+    var show = function (text, body) {
+      msg.textContent = text;
+      copyBox.value = body;
+      after.hidden = false;
+    };
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (msg) { msg.className = 'form-msg'; msg.textContent = ''; }
-      var btn = form.querySelector('button[type="submit"]');
-      var label = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.style.opacity = '.7'; }
-
-      var done = function (ok, text) {
-        if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.textContent = label; }
-        if (msg) { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; }
-        if (ok) form.reset();
-      };
-
-      if (!endpoint || endpoint.indexOf('YOUR_FORM_ID') !== -1) {
-        // placeholder mode — no real endpoint wired yet
-        setTimeout(function () {
-          done(true, form.getAttribute('data-success') || 'Thank you — we’ll be in touch soon. (Demo mode: connect Formspree to receive these.)');
-        }, 500);
+      var body = compose();
+      if (!endpoint) {
+        // show the copy first, so it is there even if no mail app answers
+        show('Your email app should be open with everything filled in. Press send there to finish. If nothing opened, copy your message and email it to ' + to + '.', body);
+        window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
         return;
       }
+      btn.disabled = true;
+      fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+        .then(function () {
+          form.reset();
+          show('Thank you. Your message is on its way to Elyse.', body);
+        })
+        .catch(function () {
+          show('That didn’t go through. Please copy your message and email it to ' + to + '.', body);
+        })
+        .then(function () { btn.disabled = false; });
+    });
 
-      fetch(endpoint, {
-        method: 'POST',
-        body: new FormData(form),
-        headers: { 'Accept': 'application/json' }
-      }).then(function (r) {
-        if (r.ok) { done(true, form.getAttribute('data-success') || 'Thank you — we’ll be in touch soon.'); }
-        else { done(false, 'Something went wrong. Please email us at RHW@rootsofhopeandwellness.com.'); }
-      }).catch(function () {
-        done(false, 'Network error. Please email us at RHW@rootsofhopeandwellness.com.');
-      });
+    copyBtn.addEventListener('click', function () {
+      copyBox.select();
+      var copied = function () { copyBtn.textContent = 'Copied'; setTimeout(function () { copyBtn.textContent = 'Copy message'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(copyBox.value).then(copied, function () {});
+      else if (document.execCommand('copy')) copied();
     });
   });
 
+  /* --- Contact: a reason card preselects the form's topic --- */
+  document.querySelectorAll('[data-reason]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var select = document.getElementById('c-reason');
+      if (select) select.value = card.getAttribute('data-reason');
+    });
+  });
+
+  /* --- latest essays from Elyse's Substack ---
+     The cards in the HTML are the fallback; they are replaced only when the
+     feed answers with posts. Text goes in as text, never as HTML. */
+  document.querySelectorAll('[data-substack]').forEach(function (grid) {
+    if (!window.fetch) return;
+    var cards = grid.querySelectorAll('a.post-card[target="_blank"]');
+    var plain = grid.querySelector('.post-thumb-plain');
+    var limit = parseInt(grid.getAttribute('data-substack'), 10);
+    if (!cards.length) return;
+    fetch('/api/journal').then(function (r) { return r.ok ? r.json() : { posts: [] }; }).then(function (data) {
+      var posts = (data.posts || []).slice(0, limit);
+      if (!posts.length) return;
+      var anchor = document.createComment('substack');
+      grid.insertBefore(anchor, cards[0]);
+      posts.forEach(function (post) {
+        var card = cards[0].cloneNode(true);
+        card.className = 'post-card';
+        card.href = post.url;
+        card.querySelector('h3').textContent = post.title;
+        card.querySelector('p').textContent = post.subtitle;
+        var when = post.date ? new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+        card.querySelector('.post-meta').textContent = 'Substack' + (when ? ' · ' + when : '');
+        var thumb = card.querySelector('.post-thumb');
+        if (post.image) {
+          var img = document.createElement('img');
+          img.alt = ''; img.loading = 'lazy'; img.width = 640; img.height = 400;
+          img.src = 'https://substackcdn.com/image/fetch/w_800,c_limit,f_auto,q_auto:good/' + encodeURIComponent(post.image);
+          thumb.className = 'post-thumb';
+          thumb.replaceChildren(img);
+        } else if (plain) {
+          thumb.replaceWith(plain.cloneNode(true));
+        }
+        grid.insertBefore(card, anchor);
+      });
+      cards.forEach(function (card) { card.remove(); });
+      anchor.remove();
+    }).catch(function () { /* keep the cards that are already on the page */ });
+  });
+
   /* --- MailerLite newsletter signups ---
-     The form posts natively into a hidden iframe (no page navigation, no CORS),
-     so we don't preventDefault — we just show the styled confirmation and reset.
-     Invalid emails never fire submit (native validation handles them). */
+     MailerLite answers with { success: true } or the reason it refused, so the
+     message says what really happened. Without JS the form still posts into the
+     hidden iframe. */
   document.querySelectorAll('form.ml-newsletter').forEach(function (form) {
     var msg = form.querySelector('.form-msg');
     var btn = form.querySelector('button[type="submit"]');
-    form.addEventListener('submit', function () {
-      if (btn) { btn.disabled = true; btn.style.opacity = '.7'; }
-      setTimeout(function () {
-        if (msg) { msg.className = 'form-msg ok'; msg.textContent = form.getAttribute('data-success') || 'You’re in!'; }
-        form.reset();
-        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
-      }, 500);
+    var say = function (ok, text) { msg.className = 'form-msg ' + (ok ? 'ok' : 'err'); msg.textContent = text; };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      btn.disabled = true; btn.style.opacity = '.7';
+      fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.success) { say(true, form.getAttribute('data-success')); form.reset(); return; }
+          var fields = data.errors && data.errors.fields;
+          say(false, (fields && fields.email && fields.email[0]) || 'That didn’t go through. Please try again in a moment.');
+        })
+        .catch(function () { say(false, 'That didn’t go through. Please try again, or email RHW@rootsofhopeandwellness.com to be added.'); })
+        .then(function () { btn.disabled = false; btn.style.opacity = ''; });
     });
   });
 })();

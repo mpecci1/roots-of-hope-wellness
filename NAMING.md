@@ -26,8 +26,15 @@ Elyse's own email wording on the same day.
    question for Maguire and Elyse: rename step 3 (candidates that clear the
    collision: The Check-in, The Follow-up, The Tending Session).
 4. **Banned:** "Deep dive" as a tag, two cards sharing the same "Step 3" label,
-   "consultation" as a button label anywhere, "Seed Call".
+   "consultation" as a label on the free-call button, "Seed Call".
 5. The site never types a price except on the pricing card.
+
+## Site sections (Elyse's brief, December 2026)
+
+Home, About, Consultations, Workshops & Education, Journal, Contact. The
+whole-person phrase is "mind, body and soul", in that order, with no comma
+before "and". Focus areas are "women's wellness" and "functional and metabolic
+health".
 
 ## Kill test, 90 days
 
