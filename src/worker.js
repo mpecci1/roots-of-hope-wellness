@@ -5,30 +5,73 @@
    If Substack is down the pages keep the posts that are written into the HTML. */
 
 const PUBLICATION = 'https://withelysefearon.substack.com';
-const CACHE_SECONDS = 1800;
+const FRESH = 1800;           // ask Substack at most every half hour per location
+const KEEP = 60 * 60 * 24 * 30; // hold the last good answer for a month
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/journal') return journal(request);
+    if (pathname === '/api/journal') return journal(request, ctx);
     return env.ASSETS.fetch(request);
   },
 };
 
-async function journal(request) {
+/* Substack rate-limits requests that come from shared cloud addresses, so a
+   refusal is normal. Only good answers are cached, and the last good one is
+   served while Substack says no. */
+async function journal(request, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return json({ error: 'Method not allowed' }, 405);
   }
-  try {
-    const res = await fetch(`${PUBLICATION}/feed`, {
-      headers: { 'User-Agent': 'RootsOfHopeSite/1.0 (+https://www.rootsofhopeandwellness.com)' },
-      cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
-    });
-    if (!res.ok) return json({ error: `Feed returned ${res.status}`, posts: [] }, 502);
-    return json({ posts: parseFeed(await res.text()) }, 200, 300);
-  } catch {
-    return json({ error: 'Feed unavailable', posts: [] }, 502);
+  const { origin } = new URL(request.url);
+  const freshKey = new Request(`${origin}/api/journal?copy=fresh`);
+  const lastKey = new Request(`${origin}/api/journal?copy=last-good`);
+  const cache = caches.default;
+
+  const fresh = await cache.match(freshKey);
+  if (fresh) return json(await fresh.json(), 200, 300, 'cache');
+
+  const tried = [];
+  for (const source of [feedPosts, archivePosts]) {
+    try {
+      const posts = await source();
+      if (!posts.length) { tried.push(`${source.name}:empty`); continue; }
+      const body = { posts };
+      ctx.waitUntil(Promise.all([
+        cache.put(freshKey, json(body, 200, FRESH)),
+        cache.put(lastKey, json(body, 200, KEEP)),
+      ]));
+      return json(body, 200, 300, source.name);
+    } catch (error) {
+      tried.push(`${source.name}:${error.message}`);
+    }
   }
+  const last = await cache.match(lastKey);
+  if (last) return json(await last.json(), 200, 300, `last-good (${tried})`);
+  return json({ error: 'Feed unavailable', posts: [] }, 502, 0, String(tried));
+}
+
+async function ask(path) {
+  const res = await fetch(PUBLICATION + path, {
+    headers: { 'User-Agent': 'RootsOfHopeSite/1.0 (+https://www.rootsofhopeandwellness.com)' },
+  });
+  if (!res.ok) throw new Error(res.status);
+  return res;
+}
+
+async function feedPosts() {
+  return parseFeed(await (await ask('/feed')).text());
+}
+
+async function archivePosts() {
+  const data = await (await ask('/api/v1/archive?sort=new&limit=12')).json();
+  return (Array.isArray(data) ? data : data.posts || []).map((post) => ({
+    title: text(post.title || ''),
+    subtitle: text(post.subtitle || ''),
+    url: post.canonical_url || '',
+    date: isoDate(post.post_date),
+    image: post.cover_image || '',
+  })).filter((post) => post.title && post.url.startsWith(`${PUBLICATION}/p/`));
 }
 
 export function parseFeed(xml) {
@@ -72,13 +115,14 @@ function text(value) {
     .trim();
 }
 
-function json(body, status = 200, maxAge = 0) {
+function json(body, status = 200, maxAge = 0, source = '') {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store',
       'X-Robots-Tag': 'noindex',
+      ...(source && { 'X-Journal-Source': source }),
     },
   });
 }
