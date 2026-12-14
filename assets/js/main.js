@@ -93,9 +93,11 @@
       return lines.join('\n');
     };
     var show = function (text, body) {
-      msg.textContent = text;
       copyBox.value = body;
+      msg.textContent = '';
       after.hidden = false;
+      // a live region has to be visible before its text changes, or it is not announced
+      setTimeout(function () { msg.textContent = text; }, 100);
     };
 
     form.addEventListener('submit', function (e) {

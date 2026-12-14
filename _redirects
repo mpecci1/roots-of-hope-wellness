@@ -11,3 +11,5 @@
 /services.html                           /consultations      301
 /blog                                    /journal            301
 /blog.html                               /journal            301
+/services/                               /consultations      301
+/blog/                                   /journal            301
