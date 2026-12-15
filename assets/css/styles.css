@@ -649,7 +649,9 @@ a.card { color: inherit; }
 
 /* focus areas: heading stays put while the list scrolls past */
 .focus { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: start; }
-.focus-copy { position: sticky; top: 120px; }
+.focus-copy { position: relative; }
+/* pin the heading only where the whole block fits on screen */
+@media (min-width: 921px) and (min-height: 820px) { .focus-copy { position: sticky; top: 100px; } }
 .focus-copy h2 { text-wrap: balance; }
 .focus-copy .btn { margin-top: 1.9rem; }
 .focus-copy .ghost-word { top: 4rem; }
@@ -666,14 +668,13 @@ a.card { color: inherit; }
 .speak-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 2rem; }
 .speak-detail { display: grid; grid-template-columns: 1fr 1.75fr; gap: clamp(2.2rem, 6vw, 5.5rem); margin-top: clamp(3rem, 6vw, 5rem); padding-top: clamp(2.2rem, 4vw, 3.2rem); position: relative; }
 .speak-detail::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: rgba(242, 238, 226, .22); }
-.speak-formats { margin-top: 1.1rem; display: grid; gap: .55rem; color: #F2EEE2; }
+.speak-available { font-family: var(--font-display); font-size: clamp(1.3rem, 1.1rem + .8vw, 1.65rem); line-height: 1.45; color: #F2EEE2; max-width: 30ch; text-wrap: pretty; }
 .speak-topics { margin-top: 1.1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1.4rem, 3vw, 2.4rem); }
 .speak-topics b { display: block; line-height: 1.4; color: var(--c-gold-soft); }
 .speak-topics span { display: block; margin-top: .25rem; color: #D8DBC6; font-size: .98rem; line-height: 1.55; }
 @media (max-width: 920px) {
   .series, .focus, .speak-detail { grid-template-columns: 1fr; }
   .series-photo { min-height: 0; aspect-ratio: 16 / 10; order: -1; }
-  .focus-copy { position: relative; top: auto; }
 }
 @media (max-width: 560px) {
   .speak-topics { grid-template-columns: 1fr; }
